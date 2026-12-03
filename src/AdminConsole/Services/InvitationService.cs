@@ -3,8 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using Passwordless.AdminConsole.Db;
 using Passwordless.AdminConsole.Helpers;
 using Passwordless.AdminConsole.Identity;
+using Passwordless.AdminConsole.Services.BaseUrl;
 using Passwordless.AdminConsole.Services.Mail;
-using Passwordless.Common.Extensions;
 
 namespace Passwordless.AdminConsole.Services;
 
@@ -12,18 +12,18 @@ public class InvitationService : IInvitationService
 {
     private readonly ConsoleDbContext _db;
     private readonly IMailService _mailService;
-    private readonly IHttpContextAccessor _httpContextAccessor;
+    private readonly IBaseUrlProvider _baseUrlProvider;
     private readonly TimeProvider _timeProvider;
 
     public InvitationService(
         ConsoleDbContext db,
         IMailService mailService,
-        IHttpContextAccessor httpContextAccessor,
+        IBaseUrlProvider baseUrlProvider,
         TimeProvider timeProvider)
     {
         _db = db;
         _mailService = mailService;
-        _httpContextAccessor = httpContextAccessor;
+        _baseUrlProvider = baseUrlProvider;
         _timeProvider = timeProvider;
     }
 
@@ -52,7 +52,7 @@ public class InvitationService : IInvitationService
         _db.Invites.Add(inv);
         await _db.SaveChangesAsync();
 
-        var link = $"{_httpContextAccessor.HttpContext!.Request.GetBaseUrl()}/organization/join?code={Uri.EscapeDataString(Convert.ToBase64String(code))}";
+        var link = $"{_baseUrlProvider.GetBaseUrl()}/organization/join?code={Uri.EscapeDataString(Convert.ToBase64String(code))}";
 
         // send email
         await _mailService.SendInviteAsync(inv, link);
