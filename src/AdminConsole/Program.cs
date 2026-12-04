@@ -20,6 +20,7 @@ using Passwordless.AdminConsole.RateLimiting;
 using Passwordless.AdminConsole.RoutingHelpers;
 using Passwordless.AdminConsole.Services;
 using Passwordless.AdminConsole.Services.AuthenticatorData;
+using Passwordless.AdminConsole.Services.BaseUrl;
 using Passwordless.AdminConsole.Services.MagicLinks;
 using Passwordless.AdminConsole.Services.Mail;
 using Passwordless.AdminConsole.Services.PasswordlessManagement;
@@ -121,6 +122,8 @@ async Task RunAppAsync()
 
         client.BaseAddress = new Uri(options.Value.ApiUrl);
     }).AddHttpMessageHandler<ProblemDetailsDelegatingHandler>();
+
+    builder.AddBaseUrlProvider();
 
     // Magic link SigninManager
     services.AddTransient<IMagicLinkBuilder, MagicLinkBuilder>();
