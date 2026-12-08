@@ -1,0 +1,3 @@
+<!-- Keeps this standalone tool independent of the server's root Directory.Build.props
+     (version, target framework, assembly naming). -->
+<Project />
