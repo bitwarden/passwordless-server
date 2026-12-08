@@ -1,0 +1,11 @@
+bin/
+obj/
+dist/
+*.user
+.vs/
+.idea/
+
+# Never commit exports or secrets
+passwordless-export-*.json
+*.json.partial
+*secret*.txt
