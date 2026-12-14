@@ -36,6 +36,37 @@ public class CreateTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShowsSignupsClosedMessage_WhenHttpContextIsNull()
+    {
+        // Arrange
+        _httpContextAccessorMock.SetupGet(x => x.HttpContext).Returns((HttpContext?)null);
+
+        // Act
+        var cut = Render<Create>();
+
+        // Assert
+        Assert.NotNull(cut.Find("#signups-closed"));
+        var navigationManager = Services.GetRequiredService<NavigationManager>();
+        Assert.DoesNotContain("/organization/overview", navigationManager.Uri);
+    }
+
+    [Fact]
+    public void Render_ShowsSignupsClosedMessage_WhenUserHasNoIdentity()
+    {
+        // Arrange
+        var httpContext = new DefaultHttpContext { User = new ClaimsPrincipal() };
+        _httpContextAccessorMock.SetupGet(x => x.HttpContext).Returns(httpContext);
+
+        // Act
+        var cut = Render<Create>();
+
+        // Assert
+        Assert.NotNull(cut.Find("#signups-closed"));
+        var navigationManager = Services.GetRequiredService<NavigationManager>();
+        Assert.DoesNotContain("/organization/overview", navigationManager.Uri);
+    }
+
+    [Fact]
     public void Render_RedirectsToOverview_WhenAuthenticated()
     {
         // Arrange
