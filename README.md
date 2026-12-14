@@ -22,7 +22,10 @@ You can try a demo web app, powered by Passwordless.dev over at [demo.passwordle
 
 To get started using Passwordless.dev:
 
-1. [Sign up](https://admin.passwordless.dev/signup/) for a free account here.
+> [!NOTE]
+> Passwordless.dev is no longer accepting new sign-ups. Existing accounts can continue to sign in to the [admin console](https://admin.passwordless.dev).
+
+1. [Sign in](https://admin.passwordless.dev) to the admin console with your existing account.
 2. [Create an application](https://docs.passwordless.dev/guide/get-started.html#create-an-application) in the admin console.
 3. Install the Passwordless.dev [JavaScript Client library](https://github.com/passwordless/passwordless-client-js).
 4. Start building registration and signin flows for your application. Refer to the [Passwordless.dev documentation](https://docs.passwordless.dev) for help.
