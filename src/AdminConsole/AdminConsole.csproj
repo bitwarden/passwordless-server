@@ -53,7 +53,7 @@
   navigation bar styles, will trigger the dotnet watcher to pick up the changes, execute the required MSBuild targets,
   and apply the custom logic. The automated browser reload will reflect these changes. -->
   <Target Name="ProcessScopedCssFilesWithTailwind" AfterTargets="_GenerateScopedCssFiles">
-    <Exec Command="npm ci" />
+    <Exec Command="pnpm install --frozen-lockfile" />
     <MSBuild Projects="$(MSBuildProjectFile)"
              Properties="CurrentScopedCssFile=%(_ScopedCssOutputs.Identity)"
              Targets="ProcessScopedCssFileWithTailwind">
@@ -63,14 +63,14 @@
   <Target Name="ProcessScopedCssFileWithTailwind">
     <Message Importance="high"
              Text="Processing with Tailwind: $(CurrentScopedCssFile)" />
-    <Exec Command="npx tailwindcss -i $(CurrentScopedCssFile) -o $(CurrentScopedCssFile)"
+    <Exec Command="pnpm exec tailwindcss -i $(CurrentScopedCssFile) -o $(CurrentScopedCssFile)"
           WorkingDirectory="$(MSBuildProjectDirectory)"
           EnvironmentVariables="TAILWIND_MODE=build" />
   </Target>
 
-  <Target Name="Run NPM Build" AfterTargets="PostBuildEvent">
-    <Exec Command="npm ci" />
-    <Exec Command="npm run build" />
+  <Target Name="Run PNPM Build" AfterTargets="PostBuildEvent">
+    <Exec Command="pnpm install --frozen-lockfile" />
+    <Exec Command="pnpm run build" />
 
     <!-- Passwordless.dev Javascript Client -->
     <Copy SourceFiles="node_modules\@passwordlessdev\passwordless-client\dist\umd\passwordless.umd.min.js" DestinationFolder="wwwroot\lib\passwordless\" />

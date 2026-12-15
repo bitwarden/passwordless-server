@@ -22,6 +22,9 @@ RUN if [ "$TARGETPLATFORM" = "linux/amd64" ]; then \
 RUN apk --no-cache add \
   npm jq
 
+# Install pnpm (version must match the packageManager field in src/AdminConsole/package.json)
+RUN npm install --global pnpm@12.21.0
+
 # Copy csproj files as distinct layers
 WORKDIR /source
 COPY src/AdminConsole/*.csproj ./src/AdminConsole/
@@ -48,7 +51,7 @@ COPY .git/. ./.git/
 
 # Build Admin app
 WORKDIR /source/src/AdminConsole
-RUN npm install
+RUN pnpm install --frozen-lockfile
 RUN . /tmp/rid.txt && dotnet publish -c release -o /app/AdminConsole --no-restore --no-self-contained -r $RID
 
 # Build Api app
