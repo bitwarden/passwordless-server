@@ -69,11 +69,6 @@ public class LoginModel : PageModel
         return RedirectToPage();
     }
 
-    public IActionResult OnPostSignUp()
-    {
-        return Redirect("/organization/create");
-    }
-
     public enum LoginStatus
     {
         EmailSent,
