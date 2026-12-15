@@ -96,20 +96,23 @@ jobs:
       - name: Install .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          package_json_file: src/AdminConsole/package.json
-
       - name: Install NodeJS
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: lts/*
-          cache: pnpm
-          cache-dependency-path: src/AdminConsole/pnpm-lock.yaml
+
+      # Corepack is no longer bundled with Node.js 25+, so install a pinned version first. It then installs
+      # the exact pnpm version and integrity hash from the packageManager field in package.json.
+      - name: Install pnpm via Corepack
+        working-directory: src/AdminConsole
+        run: |
+          npm install --global corepack@0.37.0
+          corepack enable
+          corepack prepare --activate
 
       - name: Publish app
         env:
+          CI: true
           VERSION: ${{ needs.version.outputs.version }}
           APP: ${{ matrix.app }}
         run: >

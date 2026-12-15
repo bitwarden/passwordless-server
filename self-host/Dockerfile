@@ -22,8 +22,10 @@ RUN if [ "$TARGETPLATFORM" = "linux/amd64" ]; then \
 RUN apk --no-cache add \
   npm jq
 
-# Install pnpm (version must match the packageManager field in src/AdminConsole/package.json)
-RUN npm install --global pnpm@12.21.0
+# Install Corepack (not bundled with Alpine's Node.js). It provides the pnpm version and integrity hash pinned in
+# the packageManager field of src/AdminConsole/package.json, which is activated before installing dependencies.
+RUN npm install --global corepack@0.37.0 \
+  && corepack enable
 
 # Copy csproj files as distinct layers
 WORKDIR /source
@@ -51,6 +53,8 @@ COPY .git/. ./.git/
 
 # Build Admin app
 WORKDIR /source/src/AdminConsole
+RUN corepack prepare --activate
+ENV CI=true
 RUN pnpm install --frozen-lockfile
 RUN . /tmp/rid.txt && dotnet publish -c release -o /app/AdminConsole --no-restore --no-self-contained -r $RID
 
