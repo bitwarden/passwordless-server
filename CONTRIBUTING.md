@@ -8,6 +8,17 @@ No grant of any rights in the trademarks, service marks, or logos of Bitwarden i
 
 * You need .NET 7 SDK installed.
 * We recommend either VSCode, Rider or Visual studio.
+* Building `AdminConsole` needs Node.js (the version in `.nvmrc`) and pnpm, which is installed through Corepack at the
+  exact version pinned in `src/AdminConsole/package.json`. Corepack isn't bundled with Node.js 25+, so install it first:
+
+  ```shell
+  npm install --global corepack
+  cd src/AdminConsole
+  corepack enable
+  corepack prepare --activate
+  ```
+
+  The build then runs `pnpm install --frozen-lockfile` and `pnpm run build` for you.
 
 When developing, you need to to run both of the apps: `Api` and `AdminConsole`.
 

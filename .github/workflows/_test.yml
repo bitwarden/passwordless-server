@@ -59,6 +59,33 @@ jobs:
       - name: Install .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
 
+      # Building AdminConsole runs `pnpm install --frozen-lockfile` and `pnpm run build` (see AdminConsole.csproj)
+      - name: Install NodeJS
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      # Corepack is no longer bundled with Node.js 25+, so install a pinned version first. It then installs
+      # the exact pnpm version and integrity hash from the packageManager field in package.json.
+      - name: Install pnpm via Corepack
+        working-directory: src/AdminConsole
+        run: |
+          npm install --global corepack@0.37.0
+          corepack enable
+          corepack prepare --activate
+
+      - name: Get pnpm store path
+        id: pnpm-store
+        working-directory: src/AdminConsole
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('src/AdminConsole/pnpm-lock.yaml') }}
+          restore-keys: pnpm-store-${{ runner.os }}-
+
       - name: Run restore
         run: dotnet restore
 
