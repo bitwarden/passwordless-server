@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Passwordless.Api.Authorization;
 using Passwordless.Api.Extensions;
 using Passwordless.Common.Models;
 using Passwordless.Service.EventLog.Models;
@@ -20,8 +22,13 @@ public class EventLogContextMiddleware
             return;
         }
 
-        var tenantId = context.Request.GetTenantName();
-        var requestKey = context.Request.GetPublicApiKey() ?? context.Request.GetApiSecret();
+        var tenantId = context.User.FindFirstValue(CustomClaimTypes.AccountName) ?? context.Request.GetTenantName();
+        var requestKey = context.User.FindFirstValue(CustomClaimTypes.KeyType) switch
+        {
+            Constants.PublicKeyType => context.Request.GetPublicApiKey(),
+            Constants.SecretKeyType => context.Request.GetApiSecret(),
+            _ => context.Request.GetPublicApiKey() ?? context.Request.GetApiSecret()
+        };
         var isAuthenticated = context.User.Identity?.IsAuthenticated ?? false;
 
         var featuresContext = await featureContextProvider.UseContext();

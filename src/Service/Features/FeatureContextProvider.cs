@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using Passwordless.Common.Utils;
 using Passwordless.Service.Storage.Ef;
@@ -25,7 +26,12 @@ public class FeatureContextProvider : IFeatureContextProvider
 
             try
             {
-                if (httpContext.Request.Headers.ContainsKey("ApiKey"))
+                // Headers are only a fallback when no app was authenticated.
+                if (httpContext.User.FindFirstValue("accountName") is { } accountName)
+                {
+                    appId = accountName;
+                }
+                else if (httpContext.Request.Headers.ContainsKey("ApiKey"))
                 {
                     appId = ApiKeyUtils.GetAppId(httpContext.Request.Headers["ApiKey"].ToString());
                 }
