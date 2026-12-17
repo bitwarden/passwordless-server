@@ -51,10 +51,15 @@ fi
 if [ -z "$BWP_PORT" ]; then
   export Passwordless__ApiUrl="https://${BWP_DOMAIN}/api/"
   export PasswordlessManagement__ApiUrl="https://${BWP_DOMAIN}/api/"
+  PUBLIC_URL="https://${BWP_DOMAIN}"
 else
   export Passwordless__ApiUrl="https://${BWP_DOMAIN}:${BWP_PORT}/api/"
   export PasswordlessManagement__ApiUrl="https://${BWP_DOMAIN}:${BWP_PORT}/api/"
+  PUBLIC_URL="https://${BWP_DOMAIN}:${BWP_PORT}"
 fi
+
+# Links sent by the Admin Console (magic links, invites) are built from this instead of the request Host header.
+export AdminConsole__PublicUrl=${AdminConsole__PublicUrl:-$PUBLIC_URL}
 
 ##############################################
 # Generate ApiKey, ApiSecret & ManagementKey #

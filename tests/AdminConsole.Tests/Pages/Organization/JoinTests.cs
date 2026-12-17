@@ -15,6 +15,7 @@ using Passwordless.AdminConsole.EventLog.Loggers;
 using Passwordless.AdminConsole.Identity;
 using Passwordless.AdminConsole.Pages.Organization;
 using Passwordless.AdminConsole.Services;
+using Passwordless.AdminConsole.Services.BaseUrl;
 using Passwordless.AdminConsole.Services.Mail;
 using Passwordless.AdminConsole.Tests.DataFactory;
 using Passwordless.AdminConsole.Tests.Factory;
@@ -33,7 +34,7 @@ public class JoinTests : IDisposable, IAsyncDisposable
 {
     private readonly ConsoleDbContext _dbContext;
     private readonly Mock<IMailService> _mailServiceMock = new();
-    private readonly Mock<IHttpContextAccessor> _httpContextAccessorMock = new();
+    private readonly Mock<IBaseUrlProvider> _baseUrlProviderMock = new();
     private readonly Mock<IEventLogger> _eventLoggerMock = new();
     private readonly FakeTimeProvider _timeProvider = new(new DateTimeOffset(2026, 5, 1, 0, 0, 0, TimeSpan.Zero));
     private readonly FakeUserManager _userManager;
@@ -46,7 +47,7 @@ public class JoinTests : IDisposable, IAsyncDisposable
         _invitationService = new InvitationService(
             _dbContext,
             _mailServiceMock.Object,
-            _httpContextAccessorMock.Object,
+            _baseUrlProviderMock.Object,
             _timeProvider);
         _userManager = new FakeUserManager();
         _magicLinkSignInManager = new FakeMagicLinkSignInManager(_userManager);

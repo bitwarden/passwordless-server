@@ -1,11 +1,11 @@
 using System.Security.Cryptography;
-using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
 using Passwordless.AdminConsole.Db;
 using Passwordless.AdminConsole.Identity;
 using Passwordless.AdminConsole.Services;
+using Passwordless.AdminConsole.Services.BaseUrl;
 using Passwordless.AdminConsole.Services.Mail;
 using Passwordless.AdminConsole.Tests.Factory;
 using Xunit;
@@ -16,7 +16,7 @@ public class InvitationServiceTests : IDisposable, IAsyncDisposable
 {
     private readonly ConsoleDbContext _dbContext;
     private readonly Mock<IMailService> _mailServiceMock = new();
-    private readonly Mock<IHttpContextAccessor> _httpContextAccessorMock = new();
+    private readonly Mock<IBaseUrlProvider> _baseUrlProviderMock = new();
     private readonly FakeTimeProvider _timeProvider = new(new DateTimeOffset(2026, 5, 1, 0, 0, 0, TimeSpan.Zero));
 
     private readonly InvitationService _sut;
@@ -24,7 +24,7 @@ public class InvitationServiceTests : IDisposable, IAsyncDisposable
     public InvitationServiceTests()
     {
         _dbContext = DbContextFactory.Create();
-        _sut = new InvitationService(_dbContext, _mailServiceMock.Object, _httpContextAccessorMock.Object, _timeProvider);
+        _sut = new InvitationService(_dbContext, _mailServiceMock.Object, _baseUrlProviderMock.Object, _timeProvider);
     }
 
     [Fact]
@@ -195,6 +195,18 @@ public class InvitationServiceTests : IDisposable, IAsyncDisposable
         var result = await _sut.GetInviteFromRawCodeAsync(otherCode);
 
         Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task SendInviteAsync_BuildsLinkFromBaseUrlProvider()
+    {
+        _baseUrlProviderMock.Setup(x => x.GetBaseUrl()).Returns("https://admin.passwordless.dev");
+
+        await _sut.SendInviteAsync("user@example.com", 1, "ExampleOrg", "admin@example.com", "Admin");
+
+        _mailServiceMock.Verify(x => x.SendInviteAsync(
+            It.IsAny<Invite>(),
+            It.Is<string>(link => link.StartsWith("https://admin.passwordless.dev/organization/join?code="))));
     }
 
     private static (string rawCode, string hashedCode) GenerateCode()

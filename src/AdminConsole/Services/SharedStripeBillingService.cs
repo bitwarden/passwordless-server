@@ -5,8 +5,8 @@ using Passwordless.AdminConsole.Billing.Configuration;
 using Passwordless.AdminConsole.Db;
 using Passwordless.AdminConsole.Helpers;
 using Passwordless.AdminConsole.Models;
+using Passwordless.AdminConsole.Services.BaseUrl;
 using Passwordless.AdminConsole.Services.PasswordlessManagement;
-using Passwordless.Common.Extensions;
 using Stripe;
 using Stripe.Checkout;
 
@@ -15,6 +15,8 @@ namespace Passwordless.AdminConsole.Services;
 public class SharedStripeBillingService : BaseBillingService, ISharedBillingService
 {
     private readonly IScopedPasswordlessClient _api;
+    private readonly IBaseUrlProvider _baseUrlProvider;
+
     public SharedStripeBillingService(
         ConsoleDbContext db,
         IDataService dataService,
@@ -22,7 +24,8 @@ public class SharedStripeBillingService : BaseBillingService, ISharedBillingServ
         ILogger<SharedStripeBillingService> logger,
         IOptions<BillingOptions> billingOptions,
         IHttpContextAccessor httpContextAccessor,
-        IScopedPasswordlessClient api) : base(
+        IScopedPasswordlessClient api,
+        IBaseUrlProvider baseUrlProvider) : base(
         db,
         dataService,
         passwordlessClient,
@@ -31,6 +34,7 @@ public class SharedStripeBillingService : BaseBillingService, ISharedBillingServ
         httpContextAccessor)
     {
         _api = api;
+        _baseUrlProvider = baseUrlProvider;
     }
 
     public async Task<(string subscriptionItemId, string priceId)> CreateSubscriptionItem(Organization org, string planSKU)
@@ -62,7 +66,7 @@ public class SharedStripeBillingService : BaseBillingService, ISharedBillingServ
     public async Task<string> GetManagementUrl(int orgId)
     {
         var customerId = await this.GetCustomerIdAsync(orgId);
-        var returnUrl = _httpContextAccessor.HttpContext!.Request.GetBaseUrl() + "/billing/manage";
+        var returnUrl = _baseUrlProvider.GetBaseUrl() + "/billing/manage";
 
         var options = new Stripe.BillingPortal.SessionCreateOptions
         {
@@ -83,9 +87,9 @@ public class SharedStripeBillingService : BaseBillingService, ISharedBillingServ
         var organization = await _dataService.GetOrganizationWithDataAsync();
         if (!organization.HasSubscription)
         {
-            var successUrl = _httpContextAccessor.HttpContext!.Request.GetBaseUrl() + "/billing/success";
+            var successUrl = _baseUrlProvider.GetBaseUrl() + "/billing/success";
             successUrl += "?session_id={CHECKOUT_SESSION_ID}";
-            var cancelUrl = _httpContextAccessor.HttpContext!.Request.GetBaseUrl() + "/billing/cancelled";
+            var cancelUrl = _baseUrlProvider.GetBaseUrl() + "/billing/cancelled";
             var sessionUrl = await this.CreateCheckoutSessionAsync(organization.Id, organization.BillingCustomerId, _httpContextAccessor.HttpContext.User.GetEmail(), selectedPlan, successUrl, cancelUrl);
             return sessionUrl;
         }

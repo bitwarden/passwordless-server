@@ -1,7 +1,4 @@
-@using Passwordless.Common.Extensions
-@inject IHttpContextAccessor HttpContextAccessor
-
-<a @attributes="AdditionalAttributes" href="@HttpContextAccessor.HttpContext!.Request.GetBaseUrl()" aria-label="Home">
+<a @attributes="AdditionalAttributes" href="/" aria-label="Home">
     @switch (Size)
     {
         case Sizes.Small:

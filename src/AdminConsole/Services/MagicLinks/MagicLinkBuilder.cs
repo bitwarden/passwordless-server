@@ -2,7 +2,7 @@ using System.Text;
 using System.Web;
 using Microsoft.AspNetCore.Identity;
 using Passwordless.AdminConsole.Identity;
-using Passwordless.Common.Extensions;
+using Passwordless.AdminConsole.Services.BaseUrl;
 using Passwordless.Models;
 
 namespace Passwordless.AdminConsole.Services.MagicLinks;
@@ -10,7 +10,7 @@ namespace Passwordless.AdminConsole.Services.MagicLinks;
 public class MagicLinkBuilder(
     SignInManager<ConsoleAdmin> signInManager,
     IPasswordlessClient passwordlessClient,
-    IHttpContextAccessor httpContextAccessor,
+    IBaseUrlProvider baseUrlProvider,
     ILogger<MagicLinkBuilder> logger)
     : IMagicLinkBuilder
 {
@@ -25,7 +25,7 @@ public class MagicLinkBuilder(
 
         var token = await passwordlessClient.GenerateAuthenticationTokenAsync(new AuthenticationOptions(user.Id));
 
-        var baseUrl = httpContextAccessor.HttpContext!.Request.GetBaseUrl();
+        var baseUrl = baseUrlProvider.GetBaseUrl();
         var encodedToken = HttpUtility.UrlEncode(token.Token);
         var encodedReturnUrl = HttpUtility.UrlEncode(returnUrl);
         var urlBuilder = new StringBuilder($"{baseUrl}/Account/Magic?token={encodedToken}&returnUrl={encodedReturnUrl}");
@@ -35,7 +35,7 @@ public class MagicLinkBuilder(
 
     public string GetUrlTemplate(string? returnUrl = null)
     {
-        var baseUrl = httpContextAccessor.HttpContext!.Request.GetBaseUrl();
+        var baseUrl = baseUrlProvider.GetBaseUrl();
 
         var urlBuilder = new StringBuilder($"{baseUrl}/Account/Magic?token=$TOKEN");
 
