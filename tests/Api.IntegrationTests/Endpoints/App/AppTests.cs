@@ -144,6 +144,34 @@ public class AppTests(ITestOutputHelper testOutput, PasswordlessApiFixture apiFi
         problemDetails!.Title.Should().Be("One or more validation errors occurred.");
     }
 
+    [Theory]
+    [InlineData(SecretKeyScopes.TokenRegister)]
+    [InlineData(SecretKeyScopes.TokenVerify)]
+    public async Task I_can_not_set_features_with_a_scoped_down_secret_key(SecretKeyScopes onlyScope)
+    {
+        // Arrange
+        await using var api = apiFixture.CreateApi(new PasswordlessApiOptions { TestOutput = testOutput });
+        using var client = api.CreateClient().AddManagementKey();
+
+        var name = GetApplicationName();
+        _ = await client.CreateApplicationAsync(name);
+        using var createApiKeyResponse = await client.PostAsJsonAsync($"/admin/apps/{name}/secret-keys",
+            new CreateSecretKeyRequest([onlyScope]));
+        var scopedKey = await createApiKeyResponse.Content.ReadFromJsonAsync<CreateApiKeyResponse>();
+        using var appHttpClient = api.CreateClient().AddSecretKey(scopedKey!.ApiKey);
+
+        // Act
+        using var setFeatureResponse = await appHttpClient.PostAsJsonAsync("/apps/features",
+            new SetFeaturesRequest { PerformedBy = "a_user", EnableManuallyGeneratedAuthenticationTokens = false });
+
+        // Assert
+        setFeatureResponse.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        using var scope = api.Services.CreateScope();
+        var appFeature = await scope.ServiceProvider.GetRequiredService<ITenantStorageFactory>().Create(name)
+            .GetAppFeaturesAsync();
+        appFeature!.IsGenerateSignInTokenEndpointEnabled.Should().BeTrue();
+    }
+
     [Fact]
     public async Task I_can_manage_an_apps_features()
     {
