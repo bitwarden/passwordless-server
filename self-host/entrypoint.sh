@@ -56,6 +56,9 @@ else
   export PasswordlessManagement__ApiUrl="https://${BWP_DOMAIN}:${BWP_PORT}/api/"
 fi
 
+# Only serve requests addressed to the configured domain or loopback
+export AllowedHosts="${AllowedHosts:-$BWP_DOMAIN;localhost;127.0.0.1;[::1]}"
+
 ##############################################
 # Generate ApiKey, ApiSecret & ManagementKey #
 ##############################################
