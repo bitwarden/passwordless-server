@@ -1,5 +1,8 @@
 # Bitwarden Passwordless.dev Server
 
+> [!WARNING]
+> **End-of-life notice:** The code in this repository is no longer supported by Bitwarden and is not receiving security updates. This repository is available for reference, but Bitwarden recommends against using these components and makes no claim for their security or function.
+
 [![Build](https://img.shields.io/github/actions/workflow/status/bitwarden/passwordless-server/main.yml?branch=main)](https://github.com/bitwarden/passwordless-server/actions)
 [![Coverage](https://img.shields.io/codecov/c/github/bitwarden/passwordless-server/main)](https://codecov.io/gh/bitwarden/passwordless-server)
 [![Release](https://img.shields.io/github/release/bitwarden/passwordless-server.svg)](https://github.com/bitwarden/passwordless-server/releases)
