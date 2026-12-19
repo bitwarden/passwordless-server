@@ -1,8 +1,12 @@
+using System.Security.Claims;
 using AutoFixture;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.Logging;
+using Passwordless.Api.Authorization;
 using Passwordless.Api.Endpoints;
 using Passwordless.Api.Helpers;
+using Passwordless.Common.Constants;
+using Passwordless.Common.Extensions;
 using Passwordless.Common.Models.Apps;
 using Passwordless.Service;
 using Passwordless.Service.EventLog.Loggers;
@@ -162,9 +166,13 @@ public class AppsEndpointsTests
         {
             EventLoggingRetentionPeriod = 14
         };
+        var user = new ClaimsPrincipal(new ClaimsIdentity([
+            new Claim(CustomClaimTypes.Scopes, SecretKeyScopes.TokenRegister.GetDescription()),
+            new Claim(CustomClaimTypes.Scopes, SecretKeyScopes.TokenVerify.GetDescription())
+        ]));
         var applicationServiceMock = new Mock<IApplicationService>();
 
-        var actual = await AppsEndpoints.SetFeaturesAsync(payload, applicationServiceMock.Object);
+        var actual = await AppsEndpoints.SetFeaturesAsync(payload, user, applicationServiceMock.Object);
 
         Assert.Equal(typeof(NoContent), actual.GetType());
     }

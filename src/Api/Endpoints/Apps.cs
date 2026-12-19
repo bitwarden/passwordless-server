@@ -1,14 +1,18 @@
 using System.ComponentModel.DataAnnotations;
 using System.Net;
 using System.Net.Mime;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Passwordless.Api.Authorization;
 using Passwordless.Api.Helpers;
 using Passwordless.Api.OpenApi;
+using Passwordless.Common.Constants;
+using Passwordless.Common.Extensions;
 using Passwordless.Common.Models.Apps;
 using Passwordless.Service;
 using Passwordless.Service.EventLog.Loggers;
 using Passwordless.Service.Features;
+using Passwordless.Service.Helpers;
 using static Microsoft.AspNetCore.Http.Results;
 using SetFeaturesRequest = Passwordless.Common.Models.Apps.SetFeaturesRequest;
 
@@ -230,10 +234,21 @@ public static class AppsEndpoints
     /// </summary>
     [ProducesResponseType((int)HttpStatusCode.NoContent)]
     [ProducesResponseType(typeof(ValidationProblemDetails), (int)HttpStatusCode.BadRequest, MediaTypeNames.Application.ProblemJson)]
+    [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.Forbidden, MediaTypeNames.Application.ProblemJson)]
     public static async Task<IResult> SetFeaturesAsync(
         SetFeaturesRequest payload,
+        ClaimsPrincipal user,
         IApplicationService service)
     {
+        // A scoped-down secret key must not change features (PM-38576).
+        string[] requiredScopes = [SecretKeyScopes.TokenRegister.GetDescription(), SecretKeyScopes.TokenVerify.GetDescription()];
+        if (!requiredScopes.All(scope => user.HasClaim(CustomClaimTypes.Scopes, scope)))
+        {
+            throw new ApiException(
+                $"You are unable to access this resource because you do not have the required permissions. Required scopes: {string.Join(", ", requiredScopes)}",
+                403);
+        }
+
         await service.SetFeaturesAsync(payload);
         return NoContent();
     }
